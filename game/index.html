@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TABOO TILES — the word game where some letters are forbidden</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TITLE ============ -->
+  <section id="screen-title" class="screen active" aria-label="Title screen">
+    <div class="logo-row" aria-hidden="true">
+      <span class="logo-tile">T</span><span class="logo-tile">A</span><span class="logo-tile">B</span><span class="logo-tile taboo">O</span><span class="logo-tile taboo">O</span>
+    </div>
+    <h1 class="game-name">TABOO <span class="strike">TILES</span></h1>
+    <p class="tagline">The word game where some letters are <b>FORBIDDEN</b> — spell around them, or lose a life.</p>
+    <div class="title-cols">
+      <div class="card rules-card">
+        <h2>HOW TO PLAY</h2>
+        <ol>
+          <li><b>Click tiles</b> (or type letters) to spell an English word, then press <b>SUBMIT</b>.</li>
+          <li>Words score by <b>letter rarity &times; length</b> — rare letters pay more, long words pay a bonus.</li>
+          <li>Every round bans <b>2&ndash;3 TABOO letters</b>. A word using one <b>detonates</b>: rejected, one life lost.</li>
+          <li>Beat the round's <b>target score</b> before the timer ends. <b>3 lives. 8 rounds.</b> Clear all 8 to win.</li>
+        </ol>
+      </div>
+      <div class="card twist-card">
+        <h2>THE TWIST: TABOO LETTERS</h2>
+        <p>Each round the game strikes through the letters you may not use — often the common ones you need most. A banned E or S rewrites every word you can make. Risk the rare letters, dodge the banned ones.</p>
+        <div class="twist-demo" aria-hidden="true">
+          <span class="demo-tile">E</span><span class="demo-tile">S</span><span>forbidden this round</span>
+        </div>
+      </div>
+    </div>
+    <div class="title-actions">
+      <button id="btn-start" class="btn big">▶ START GAME</button>
+      <span class="best-line" id="best-line">Best score: —</span>
+      <button id="btn-mute-title" class="btn secondary">🔊 Sound: on</button>
+    </div>
+    <p class="controls-line">Controls: mouse click tiles &middot; type letters on the keyboard &middot; <kbd>Enter</kbd> submit &middot; <kbd>Backspace</kbd> undo a tile &middot; <kbd>Esc</kbd> clear &middot; <kbd>M</kbd> mute</p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen" aria-label="Gameplay">
+    <div class="hud">
+      <div class="stat">ROUND<b id="hud-round">1 / 8</b></div>
+      <div class="stat">SCORE<b id="hud-score" class="amber">0</b></div>
+      <div class="stat">LIVES<b id="hud-lives" class="red">♥♥♥</b></div>
+      <div class="timer-wrap">
+        <div class="timer-label"><span>⏱ TIME LEFT</span><span id="hud-time">50s</span></div>
+        <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+      </div>
+      <button id="btn-mute" class="icon-btn" title="Mute (M)">🔊</button>
+    </div>
+
+    <div class="taboo-banner" id="taboo-banner">
+      <span class="label">⛔ TABOO — DO NOT SPELL:</span>
+      <div class="taboo-letters" id="taboo-letters"></div>
+      <span class="hint" id="taboo-hint">Any word using these letters detonates.</span>
+    </div>
+
+    <div class="play-main">
+      <div class="board-col">
+        <div class="tile-grid" id="tile-grid" role="group" aria-label="Letter tiles"></div>
+        <div class="word-tray" id="word-tray">
+          <div class="current" id="current-word"><span class="placeholder">Pick tiles to spell a word…</span></div>
+          <button id="btn-submit" class="btn">SUBMIT ⏎</button>
+          <button id="btn-clear" class="btn secondary">CLEAR</button>
+        </div>
+        <div class="feedback info" id="feedback"></div>
+      </div>
+      <div class="side-col">
+        <div class="card">
+          <h2>ROUND TARGET</h2>
+          <div class="progress-row"><span>Round score</span><b id="target-text">0 / 60</b></div>
+          <div class="progress-bar"><div class="progress-fill" id="target-fill" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <h2>WORDS PLAYED</h2>
+          <ul class="words-log" id="words-log"><li class="empty">No words yet — spell your first!</li></ul>
+        </div>
+        <div class="card">
+          <h2>REMEMBER</h2>
+          <p class="mini-rules"><b>Taboo letters detonate.</b> Rare letters (Q, Z, J, X) pay 8&ndash;10 points. Words of 5+ letters earn a length bonus. Used tiles are replaced with fresh ones.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROUND CLEAR ============ -->
+  <section id="screen-roundclear" class="screen roundclear-screen" aria-label="Round cleared">
+    <h1 id="roundclear-title">ROUND 1 CLEARED!</h1>
+    <p id="roundclear-sub">Target beaten with time to spare.</p>
+    <button id="btn-next-round" class="btn big">NEXT ROUND ▶</button>
+  </section>
+
+  <!-- ============ WIN ============ -->
+  <section id="screen-win" class="screen end-screen win" aria-label="You win">
+    <h1>🏆 YOU BEAT ALL 8 ROUNDS!</h1>
+    <p class="sub">Every taboo dodged, every target beaten. You are a Taboo Tiles champion.</p>
+    <div class="end-stats">
+      <div class="card"><div class="num" id="win-score">0</div><div class="lbl">FINAL SCORE</div></div>
+      <div class="card"><div class="num" id="win-best">—</div><div class="lbl">BEST WORD</div></div>
+      <div class="card"><div class="num" id="win-words">0</div><div class="lbl">WORDS PLAYED</div></div>
+    </div>
+    <button id="btn-again-win" class="btn big">PLAY AGAIN</button>
+  </section>
+
+  <!-- ============ GAME OVER ============ -->
+  <section id="screen-over" class="screen end-screen over" aria-label="Game over">
+    <h1>GAME OVER</h1>
+    <p class="sub" id="over-sub">Out of lives — the taboo letters win this time.</p>
+    <div class="end-stats">
+      <div class="card"><div class="num" id="over-score">0</div><div class="lbl">FINAL SCORE</div></div>
+      <div class="card"><div class="num" id="over-best">—</div><div class="lbl">BEST WORD</div></div>
+      <div class="card"><div class="num" id="over-round">1 / 8</div><div class="lbl">ROUNDS REACHED</div></div>
+    </div>
+    <button id="btn-again-over" class="btn big">TRY AGAIN</button>
+  </section>
+
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
